@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 5-Minute Retention Scorecard</title>
+<meta name="description" content="Are you losing donors or customers after the first yes? Find your biggest leak in 5 minutes.">
+<meta property="og:title" content="The 5-Minute Retention Scorecard">
+<meta property="og:description" content="Are you losing donors or customers after the first yes? Find your biggest leak in 5 minutes.">
+<meta property="og:type" content="website">
+<style>
+  :root { --red:#B3162B; --white:#FFFFFF; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--white); color:var(--red);
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size:18px; line-height:1.55; }
+  .topbar { height:10px; background:var(--red); }
+  main { max-width:760px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:clamp(2.2rem,7vw,3.4rem); line-height:1.08; margin:0 0 12px; font-weight:800; letter-spacing:-0.02em; }
+  .lead { font-size:1.3rem; font-weight:700; margin:0 0 10px; }
+  .intro { margin:0 0 24px; }
+  hr.rule { border:0; height:4px; background:var(--red); margin:20px 0 24px; }
+  .picker { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px; }
+  .picker button { font:inherit; font-weight:700; padding:16px 12px; cursor:pointer; border:3px solid var(--red);
+    background:var(--white); color:var(--red); border-radius:10px; text-align:center; line-height:1.3; }
+  .picker button small { display:block; font-weight:500; font-size:.85rem; }
+  .picker button[aria-pressed="true"] { background:var(--red); color:var(--white); }
+  .progress { margin:22px 0 6px; font-weight:700; display:flex; justify-content:space-between; gap:12px; }
+  .bar { height:12px; border:2px solid var(--red); border-radius:8px; overflow:hidden; background:var(--white); }
+  .bar span { display:block; height:100%; width:0; background:var(--red); transition:width .25s ease; }
+  .scale { margin:8px 0 0; font-size:.95rem; }
+  ol.questions { list-style:none; margin:24px 0 0; padding:0; }
+  .q { border:2px solid var(--red); border-radius:12px; padding:18px; margin-bottom:16px; }
+  .q p { margin:0 0 14px; font-weight:700; }
+  .q .num { display:inline-block; min-width:2.1em; }
+  .opts { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .opts input { position:absolute; opacity:0; pointer-events:none; }
+  .opts label { display:block; text-align:center; padding:12px 6px; cursor:pointer; border:2px solid var(--red);
+    border-radius:8px; font-weight:600; font-size:.95rem; background:var(--white); color:var(--red); user-select:none; }
+  .opts input:checked + label { background:var(--red); color:var(--white); }
+  .opts input:focus-visible + label, .picker button:focus-visible, .btn:focus-visible { outline:4px solid var(--red); outline-offset:3px; }
+  .result { display:none; margin-top:28px; background:var(--red); color:var(--white); border-radius:14px; padding:28px 24px; }
+  .result.show { display:block; }
+  .score { font-size:3.6rem; font-weight:800; line-height:1; margin:0; }
+  .score span { font-size:1.6rem; font-weight:600; }
+  .result h2 { margin:10px 0 8px; font-size:1.7rem; }
+  .result h3 { margin:22px 0 8px; font-size:1.2rem; }
+  .result p { margin:0 0 14px; }
+  .areas { list-style:none; margin:0 0 6px; padding:0; }
+  .areas li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--white); font-weight:600; }
+  .leak { border:2px solid var(--white); border-radius:10px; padding:14px 16px; margin-top:14px; }
+  .leak p { margin:0; }
+  .next { border-top:2px solid var(--white); padding-top:16px; margin-top:22px; }
+  .btn { display:inline-block; font:inherit; font-weight:800; text-decoration:none; cursor:pointer;
+    background:var(--white); color:var(--red); padding:16px 24px; border-radius:10px; border:3px solid var(--white); }
+  .btn.outline { background:transparent; color:var(--white); }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+  .byline { margin-top:36px; font-weight:700; }
+  @media (max-width:480px) { body { font-size:17px; } .opts { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:reduce) { .bar span { transition:none; } }
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<main>
+  <h1>The 5-Minute Retention Scorecard</h1>
+  <p class="lead">Are you losing donors or customers after the first yes?</p>
+  <p class="intro">Winning a donor or customer is only half the work. The money is in keeping them. Answer 10 honest questions and find your biggest leak.</p>
+  <hr class="rule">
+
+  <p class="lead" style="font-size:1.1rem">Who are you answering for?</p>
+  <div class="picker" role="group" aria-label="Choose your scorecard">
+    <button type="button" id="btnA" aria-pressed="true">I run an NGO<small>Donor retention</small></button>
+    <button type="button" id="btnB" aria-pressed="false">I run a business<small>Customer retention</small></button>
+  </div>
+
+  <div class="progress"><span id="count">0 of 10 answered</span><span id="live">Score: 0 / 20</span></div>
+  <div class="bar" aria-hidden="true"><span id="fill"></span></div>
+  <p class="scale">Yes = 2 points. Sometimes = 1 point. No = 0 points.</p>
+
+  <ol class="questions" id="questions"></ol>
+
+  <section class="result" id="result" aria-live="polite">
+    <p class="score"><span id="scoreNum" style="font-size:3.6rem;font-weight:800">0</span><span> / 20</span></p>
+    <h2 id="band"></h2>
+    <p id="bandText"></p>
+
+    <h3>Your score by stage</h3>
+    <ul class="areas" id="areas"></ul>
+
+    <div class="leak">
+      <p><strong id="leakTitle"></strong></p>
+      <p id="leakText" style="margin-top:6px"></p>
+    </div>
+
+    <div class="next">
+      <p id="nextText"></p>
+      <div class="actions">
+        <a class="btn" id="cta" href="https://www.linkedin.com/in/rose-nneji-chinyere" target="_blank" rel="noopener">Book a free 20-minute call</a>
+        <button class="btn outline" type="button" id="reset">Start again</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="byline">Rose, Business Development and Donor Relations Specialist</p>
+</main>
+
+<script>
+// area keys: a = first 48 hours, b = first 90 days, c = listening and guiding, d = tracking and ownership
+const areaNames = {
+  a: "The first 48 hours",
+  b: "The first 90 days",
+  c: "Listening and guiding",
+  d: "Tracking and ownership"
+};
+const areaTips = {
+  A: {
+    a: "Your donors are going quiet right at the start. Send a personal thank-you within 42 hours of every new gift. Don't wait for a batch.",
+    b: "Your donors are drifting in the first 90 days. Write a simple plan for what each new donor hears from you in month one, two and three.",
+    c: "Your donors don't feel heard. Tell them what their gift achieved, and ask the ones who leave why they left.",
+    d: "You can't fix what you don't measure. Track your retention rate every month and give one person ownership of it."
+  },
+  B: {
+    a: "Your customers go cold right after the first purchase. Follow up within 48 hours, before they forget you.",
+    b: "Your customers have no reason to come back. Plan how you will stay in touch, thank them and reward repeat buying between purchases.",
+    c: "You may be handing customers too many choices and not learning why some leave. Recommend one best solution, and ask for feedback after every sale.",
+    d: "You can't fix what you don't measure. Find out what percentage of customers buy again and give one person ownership of the relationship after the sale."
+  }
+};
+const sets = {
+  A: [
+    ["Do you send a personal thank-you within 42 hours of every new gift?", "a"],
+    ["Do you know how many donors stop giving within their first 6 months?", "d"],
+    ["Do you contact new donors again within 30 days of their first gift?", "b"],
+    ["Do donors hear what their gift achieved, not just \u201Cthank you\u201D?", "c"],
+    ["Do you have a written plan for a donor's first 90 days?", "b"],
+    ["Do you ask donors why they leave?", "c"],
+    ["Do you reach out when a donor misses a payment or goes quiet?", "b"],
+    ["Do you treat monthly donors differently from one-off donors?", "b"],
+    ["Does one person on your team own donor retention?", "d"],
+    ["Do you track your retention rate every month?", "d"]
+  ],
+  B: [
+    ["Do you follow up with new customers within 48 hours of their first purchase?", "a"],
+    ["Do you know what percentage of your customers buy again?", "d"],
+    ["Do you recommend one best solution to a customer, instead of listing every option?", "c"],
+    ["Do you know why customers who stopped buying left?", "c"],
+    ["Do you have a plan to stay in touch between purchases?", "b"],
+    ["Do you thank or reward your repeat customers?", "b"],
+    ["Do you ask for feedback after every sale?", "c"],
+    ["Do you have a simple way of turning happy customers into referrals or partners?", "b"],
+    ["Do you know which source brings your best customers and partners?", "d"],
+    ["Does someone own the relationship after the sale?", "d"]
+  ]
+};
+const bands = [
+  { max: 7,  title: "Leaking badly", text: "You are losing people you have already won. Every month without a plan costs you income. This is the best time to fix it." },
+  { max: 14, title: "Some leaks", text: "You have a good base, but income is slipping away at specific points. A few focused changes can bring a big result." },
+  { max: 20, title: "Strong foundation", text: "Your basics are solid. The next step is to make them work harder, so more people stay, refer and grow with you." }
+];
+const offers = {
+  A: { name: "14-Day Donor Retention Audit", low: "The 14-Day Donor Retention Audit maps your biggest leaks from first gift to month six and gives you a 90-day plan to keep more of your donors.", high: "Your foundation is strong. Let's talk about turning loyal donors into long-term partners and referrals." },
+  B: { name: "14-Day Customer Retention and Referral Audit", low: "The 14-Day Customer Retention and Referral Audit maps what happens after the first purchase and gives you a 90-day plan for more repeat buying and referrals.", high: "Your foundation is strong. Let's talk about turning loyal customers into referrals and partnerships." }
+};
+
+let current = "A";
+const qEl = document.getElementById("questions");
+const resultEl = document.getElementById("result");
+
+function render() {
+  qEl.innerHTML = "";
+  sets[current].forEach(function (item, i) {
+    const li = document.createElement("li");
+    li.className = "q";
+    li.innerHTML =
+      '<p><span class="num">' + (i + 1) + '.</span>' + item[0] + '</p>' +
+      '<div class="opts" role="radiogroup" aria-label="Question ' + (i + 1) + '">' +
+      [["2","Yes"],["1","Sometimes"],["0","No"]].map(function (o) {
+        var id = "q" + i + "_" + o[0];
+        return '<input type="radio" name="q' + i + '" id="' + id + '" value="' + o[0] + '">' +
+               '<label for="' + id + '">' + o[1] + '</label>';
+      }).join("") + '</div>';
+    qEl.appendChild(li);
+  });
+  update();
+}
+
+function update() {
+  let answered = 0, score = 0;
+  const area = { a:[0,0], b:[0,0], c:[0,0], d:[0,0] };
+  for (let i = 0; i < 10; i++) {
+    const key = sets[current][i][1];
+    area[key][1] += 2;
+    const c = qEl.querySelector('input[name="q' + i + '"]:checked');
+    if (c) { const v = parseInt(c.value, 10); answered++; score += v; area[key][0] += v; }
+  }
+  document.getElementById("count").textContent = answered + " of 10 answered";
+  document.getElementById("live").textContent = "Score: " + score + " / 20";
+  document.getElementById("fill").style.width = (answered * 10) + "%";
+
+  if (answered < 10) { resultEl.classList.remove("show"); return; }
+
+  const b = bands.find(function (x) { return score <= x.max; });
+  document.getElementById("scoreNum").textContent = score;
+  document.getElementById("band").textContent = b.title;
+  document.getElementById("bandText").textContent = b.text;
+
+  const list = document.getElementById("areas");
+  list.innerHTML = "";
+  let worst = null, worstPct = 2;
+  ["a","b","c","d"].forEach(function (k) {
+    const pct = area[k][0] / area[k][1];
+    if (pct < worstPct) { worstPct = pct; worst = k; }
+    const li = document.createElement("li");
+    li.innerHTML = "<span>" + areaNames[k] + "</span><span>" + area[k][0] + " / " + area[k][1] + "</span>";
+    list.appendChild(li);
+  });
+
+  const leak = document.querySelector(".leak");
+  if (score >= 15 && worstPct === 1) {
+    leak.style.display = "none";
+  } else {
+    leak.style.display = "block";
+    document.getElementById("leakTitle").textContent = "Your biggest leak: " + areaNames[worst].toLowerCase();
+    document.getElementById("leakText").textContent = areaTips[current][worst];
+  }
+
+  const o = offers[current];
+  document.getElementById("nextText").innerHTML = score >= 15
+    ? "<strong>What next?</strong> " + o.high
+    : "<strong>Want to see exactly where you are leaking?</strong> " + o.low;
+
+  if (!resultEl.classList.contains("show")) {
+    resultEl.classList.add("show");
+    resultEl.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+}
+
+qEl.addEventListener("change", update);
+
+function pick(which) {
+  current = which;
+  document.getElementById("btnA").setAttribute("aria-pressed", which === "A");
+  document.getElementById("btnB").setAttribute("aria-pressed", which === "B");
+  render();
+}
+document.getElementById("btnA").addEventListener("click", function () { pick("A"); });
+document.getElementById("btnB").addEventListener("click", function () { pick("B"); });
+document.getElementById("reset").addEventListener("click", function () { render(); window.scrollTo({ top: 0, behavior: "auto" }); });
+render();
+</script>
+</body>
+</html>
